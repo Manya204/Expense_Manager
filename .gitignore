@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+
+# Virtual environments
+.env
+.venv/
+env/
+venv/
+
+# Logs
+*.log
+logs/
+
+# Alembic migrations cache
+app/db/migrations/versions/*.pyc
+
+# Docker
+*.pid
+*.sock
+
+# IDE
+.vscode/
+.idea/
