@@ -4,7 +4,6 @@ from alembic import context
 
 # Import your Base and models
 from app.db.base import Base
-from app.models import user, group, group_member, expense, expense_split, notification, settlement
 
 # Alembic Config object
 config = context.config

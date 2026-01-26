@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, Date, DateTime, DECIMAL, ForeignKey, Enum, func
+from sqlalchemy import Column, Integer, Text, Date, DateTime, DECIMAL, ForeignKey, Enum, func
 from app.db.base import Base
 import enum
 
