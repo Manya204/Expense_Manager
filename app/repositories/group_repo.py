@@ -1,0 +1,20 @@
+from sqlalchemy.orm import Session
+from app.models.group import Group
+from app.models.group_member import GroupMember
+
+def create_group(db: Session, user_id: int, name: str, description: str | None = None):
+    group = Group(group_name=name, description=description, created_by=user_id)
+    db.add(group)
+    db.commit()
+    db.refresh(group)
+    return group
+
+def add_member(db: Session, group_id: int, user_id: int):
+    member = GroupMember(group_id=group_id, user_id=user_id)
+    db.add(member)
+    db.commit()
+    db.refresh(member)
+    return member
+
+def get_groups_by_user(db: Session, user_id: int):
+    return db.query(Group).filter(Group.created_by == user_id).all()

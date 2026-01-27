@@ -1,10 +1,20 @@
 from fastapi import FastAPI
-from app.controllers import user_controller
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from app.controllers import user_controller, group_controller
 
 app = FastAPI(title="Smart Expense Manager")
 
+app.mount("/static", StaticFiles(directory="frontend"), name="static")
+
+# Include routers
 app.include_router(user_controller.router, prefix="/users", tags=["Users"])
+app.include_router(group_controller.router, prefix="/groups", tags=["Groups"])
 
 @app.get("/")
 def root():
-    return {"message": "Smart Expense Manager API is running!"}
+    return FileResponse("frontend/login.html")
+
+@app.get("/dashboard")
+def dashboard():
+    return FileResponse("frontend/dashboard.html")

@@ -1,0 +1,19 @@
+from pydantic import BaseModel
+
+class GroupCreate(BaseModel):
+    id: int
+    name: str
+    description: str | None = None
+
+class GroupResponse(BaseModel):
+    id: int
+    group_name: str
+    description: str | None
+    created_by: int
+
+    class Config:
+        from_attributes = True
+
+class AddMemberRequest(BaseModel):
+    group_id: int
+    user_id: int

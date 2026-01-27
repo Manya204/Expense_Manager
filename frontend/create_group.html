@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Create Group</title>
+</head>
+<body>
+  <h2>Create Group</h2>
+  <form id="groupForm">
+    <input type="text" id="name" placeholder="Group Name" required><br>
+    <input type="text" id="description" placeholder="Description"><br>
+    <button type="submit">Create Group</button>
+  </form>
+
+  <script>
+    document.getElementById("groupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const description = document.getElementById("description").value;
+
+      const user_id = localStorage.getItem("user_id");
+      if (!user_id) {
+        alert("You must login first!");
+        return;
+      }
+
+      const response = await fetch("http://127.0.0.1:8000/groups/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id, name, description })
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        alert("Group created: " + JSON.stringify(data));
+      } else {
+        alert("Error: " + data.detail);
+      }
+    });
+  </script>
+</body>
+</html>
