@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from app.models.group import Group
 from app.models.group_member import GroupMember
+from app.models.user import User
 
 def create_group(db: Session, user_id: int, name: str, description: str | None = None):
     group = Group(group_name=name, description=description, created_by=user_id)
@@ -18,3 +19,6 @@ def add_member(db: Session, group_id: int, user_id: int):
 
 def get_groups_by_user(db: Session, user_id: int):
     return db.query(Group).filter(Group.created_by == user_id).all()
+
+def get_group_members(db: Session, group_id: int):
+    return db.query(User) .join(GroupMember, User.id == GroupMember.user_id) .filter(GroupMember.group_id == group_id) .all()

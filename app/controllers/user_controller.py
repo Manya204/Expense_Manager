@@ -28,3 +28,10 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
         return logged_in_user
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))
+
+@router.get("/find-user", response_model=UserResponse) 
+def find_user(email: str, db: Session = Depends(get_db)): 
+    user = user_service.find_user_by_email(db, email) 
+    if not user: 
+        raise HTTPException(status_code=404, detail="User not found") 
+    return {"id": user.id, "user_name": user.user_name, "user_email": user.user_email}

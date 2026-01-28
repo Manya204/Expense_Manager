@@ -39,7 +39,7 @@
       <!-- <th>ID</th> -->
       <th>Group Name</th>
       <th>Description</th>
-      <!-- <th>Created By</th> -->
+      <th> View Details</th>
     </tr>
     <tr>
       <td colspan="4">No groups yet</td>
@@ -114,16 +114,16 @@
         
         const table = document.getElementById('groupsTable');
         if (!groups || groups.length === 0) {
-          table.innerHTML = '<tr><th>Group Name</th><th>Description</th></tr><tr><td colspan="4">No groups yet</td></tr>';
+          table.innerHTML = '<tr><th>Group Name</th><th>Description</th><th>View Details</th></tr><tr><td colspan="4">No groups yet</td></tr>';
         } else {
-          let html = '<tr><th>Group Name</th><th>Description</th></tr>';
+          let html = '<tr><th>Group Name</th><th>Description</th><th>View Details</th></tr>';
           groups.forEach(group => {
             console.log('Group:', group);
             html += '<tr>';
             // html += '<td>' + group.id + '</td>';
             html += '<td>' + group.group_name + '</td>';
             html += '<td>' + (group.description || '-') + '</td>';
-            // html += '<td>' + group.created_by + '</td>';
+            html += '<td><button onclick="viewGroup(' + group.id + ')">View</button></td>';
             html += '</tr>';
           });
           table.innerHTML = html;
@@ -131,6 +131,10 @@
       } catch (error) {
         console.error('Error loading groups:', error);
       }
+    }
+
+    function viewGroup(groupId) {
+        window.location.href = 'group_details?groupId=' + groupId;
     }
 
     checkAuth();

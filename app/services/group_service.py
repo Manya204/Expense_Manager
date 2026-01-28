@@ -11,3 +11,6 @@ def add_member(db: Session, group_id: int, user_id: int):
 
 def get_user_groups(db: Session, user_id: int):
     return group_repo.get_groups_by_user(db, user_id)
+
+def get_group_members(db: Session, group_id: int): 
+    return group_repo.get_group_members(db, group_id)

@@ -17,3 +17,11 @@ class GroupResponse(BaseModel):
 class AddMemberRequest(BaseModel):
     group_id: int
     user_id: int
+
+class GroupMemberResponse(BaseModel):
+    user_id: int
+    user_name: str
+    user_email: str
+
+    class Config:
+        from_attributes = True

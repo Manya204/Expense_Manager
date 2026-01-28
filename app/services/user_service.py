@@ -23,3 +23,9 @@ def login_user(db: Session, user_email: str, password: str):
     if not user or not verify_password(password, user.password_hash):
         raise ValueError("Invalid credentials")
     return user
+
+def find_user_by_email(db: Session, email: str): 
+    user = user_repo.get_user_by_email(db, email) 
+    if not user: 
+        return None 
+    return user

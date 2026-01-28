@@ -18,3 +18,7 @@ def root():
 @app.get("/dashboard")
 def dashboard():
     return FileResponse("frontend/dashboard.html")
+
+@app.get("/group_details") 
+def group_details(): 
+    return FileResponse("frontend/group_details.html")

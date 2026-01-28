@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.db.session import SessionLocal
-from app.interfaces.group_interface import GroupCreate, GroupResponse, AddMemberRequest
+from app.interfaces.group_interface import GroupCreate, GroupResponse, AddMemberRequest, GroupMemberResponse
 from app.services import group_service
 
 router = APIRouter()
@@ -36,3 +36,10 @@ def add_member(request: AddMemberRequest, db: Session = Depends(get_db)):
         return {"message": "Member added", "group_id": request.group_id, "user_id": request.user_id}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+@router.get("/{group_id}/members", response_model=list[GroupMemberResponse]) 
+def list_group_members(group_id: int, db: Session = Depends(get_db)): 
+    members = group_service.get_group_members(db, group_id) 
+    if not members: 
+        return [] 
+    return [{"user_id": m.id, "user_name": m.user_name, "user_email": m.user_email} for m in members]
