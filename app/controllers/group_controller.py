@@ -30,7 +30,7 @@ def get_user_groups(user_id: int, db: Session = Depends(get_db)):
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-@router.post("/add-member")
+@router.post("/{group_id}/add-member")
 def add_member(request: AddMemberRequest, db: Session = Depends(get_db)):
     try:
         member = group_service.add_member(db, request.group_id, request.user_id)
@@ -50,7 +50,7 @@ def list_group_members(group_id: int, db: Session = Depends(get_db)):
         return [] 
     return [{"user_id": m.id, "user_name": m.user_name, "user_email": m.user_email} for m in members]
 
-@router.post("/remove-member")
+@router.post("/{group_id}/remove-member")
 def remove_member(request: AddMemberRequest, db: Session = Depends(get_db)):
     try: 
         result = group_service.remove_member(db, request.group_id, request.user_id) 
