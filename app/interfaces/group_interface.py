@@ -25,3 +25,7 @@ class GroupMemberResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class RemoveMemberRequest(BaseModel): 
+    group_id: int 
+    user_id: int

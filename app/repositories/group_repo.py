@@ -22,3 +22,11 @@ def get_groups_by_user(db: Session, user_id: int):
 
 def get_group_members(db: Session, group_id: int):
     return db.query(User) .join(GroupMember, User.id == GroupMember.user_id) .filter(GroupMember.group_id == group_id) .all()
+
+def remove_member(db: Session, group_id: int, user_id: int):
+    member = db.query(GroupMember).filter( GroupMember.group_id == group_id, GroupMember.user_id == user_id ).first() 
+    if member: 
+        db.delete(member) 
+        db.commit() 
+        return True 
+    return False

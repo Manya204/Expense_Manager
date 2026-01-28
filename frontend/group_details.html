@@ -8,9 +8,11 @@
 
   <button onclick="loadMembers()">View Members</button>
   <button onclick="showAddMemberForm()">Add Member</button>
+  <button onclick="showRemoveMemberForm()">Remove Member</button>
 
   <div id="membersSection"></div>
   <div id="addMemberSection"></div>
+  <div id="removeMemberSection"></div>
   <div id="message"></div>
 
   <script>
@@ -55,14 +57,13 @@
       }
 
       try {
+        // Step 1: Find user by email
         const res = await fetch(`http://127.0.0.1:8000/users/find-user?email=${email}`);
         if (!res.ok) {
           document.getElementById("message").innerHTML = "<p>User not found</p>";
           return;
         }
         const user = await res.json();
-        // console.log(user,"HHHHHHH")
-
         const addRes = await fetch("http://127.0.0.1:8000/groups/add-member", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -72,6 +73,47 @@
         const data = await addRes.json();
         if (addRes.ok) {
           document.getElementById("message").innerHTML = "<p>Member added successfully!</p>";
+          loadMembers(); 
+        } else {
+          document.getElementById("message").innerHTML = `<p>Error: ${data.detail}</p>`;
+        }
+      } catch (err) {
+        document.getElementById("message").innerHTML = `<p>Error: ${err.message}</p>`;
+      }
+    }
+
+    function showRemoveMemberForm() {
+      document.getElementById("removeMemberSection").innerHTML = `
+        <h2>Remove Member</h2>
+        <input type="email" id="removeEmail" placeholder="Enter member email">
+        <button onclick="removeMember()">Remove</button>
+      `;
+    }
+
+    async function removeMember() {
+      const email = document.getElementById("removeEmail").value;
+      if (!email) {
+        document.getElementById("message").innerHTML = "<p>Please enter an email</p>";
+        return;
+      }
+
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/users/find-user?email=${email}`);
+        if (!res.ok) {
+          document.getElementById("message").innerHTML = "<p>User not found</p>";
+          return;
+        }
+        const user = await res.json();
+
+        const removeRes = await fetch("http://127.0.0.1:8000/groups/remove-member", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ group_id: parseInt(groupId), user_id: parseInt(user.id) })
+        });
+
+        const data = await removeRes.json();
+        if (removeRes.ok) {
+          document.getElementById("message").innerHTML = "<p>Member removed successfully!</p>";
           loadMembers(); 
         } else {
           document.getElementById("message").innerHTML = `<p>Error: ${data.detail}</p>`;
