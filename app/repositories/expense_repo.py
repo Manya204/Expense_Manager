@@ -14,3 +14,6 @@ def create_expense(db: Session, group_id: int, paid_by: int, description: str, a
     db.commit()
     db.refresh(expense)
     return expense
+
+def get_expense_by_id(db: Session, expense_id: int) -> Expense | None:
+    return db.query(Expense).filter(Expense.id == expense_id).first()
