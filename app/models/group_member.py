@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, DateTime, ForeignKey, UniqueConstraint, func
 from app.db.base import Base
 
+
 class GroupMember(Base):
     __tablename__ = "group_members"
 

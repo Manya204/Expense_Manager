@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, DECIMAL, DateTime, ForeignKey, func
 from app.db.base import Base
 
+
 class Settlement(Base):
     __tablename__ = "settlements"
 

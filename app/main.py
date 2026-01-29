@@ -12,17 +12,21 @@ app.include_router(user_controller.router, prefix="/users", tags=["Users"])
 app.include_router(group_controller.router, prefix="/groups", tags=["Groups"])
 app.include_router(expense_controller.router, prefix="/expenses", tags=["Expenses"])
 
+
 @app.get("/")
 def root():
     return FileResponse("frontend/login.html")
+
 
 @app.get("/dashboard")
 def dashboard():
     return FileResponse("frontend/dashboard.html")
 
-@app.get("/group_details") 
-def group_details(): 
+
+@app.get("/group_details")
+def group_details():
     return FileResponse("frontend/group_details.html")
+
 
 @app.get("/expenses/group_details")
 def manage_expenses():

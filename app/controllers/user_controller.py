@@ -6,6 +6,7 @@ from app.services import user_service
 
 router = APIRouter()
 
+
 def get_db():
     db = SessionLocal()
     try:
@@ -13,13 +14,17 @@ def get_db():
     finally:
         db.close()
 
+
 @router.post("/register", response_model=UserResponse)
 def register(user: UserCreate, db: Session = Depends(get_db)):
     try:
-        new_user = user_service.register_user(db, user.user_name, user.user_email, user.password)
+        new_user = user_service.register_user(
+            db, user.user_name, user.user_email, user.password
+        )
         return new_user
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
 
 @router.post("/login", response_model=UserResponse)
 def login(user: UserLogin, db: Session = Depends(get_db)):
@@ -29,9 +34,10 @@ def login(user: UserLogin, db: Session = Depends(get_db)):
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))
 
-@router.get("/find-user", response_model=UserResponse) 
-def find_user(email: str, db: Session = Depends(get_db)): 
-    user = user_service.find_user_by_email(db, email) 
-    if not user: 
-        raise HTTPException(status_code=404, detail="User not found") 
+
+@router.get("/find-user", response_model=UserResponse)
+def find_user(email: str, db: Session = Depends(get_db)):
+    user = user_service.find_user_by_email(db, email)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
     return {"id": user.id, "user_name": user.user_name, "user_email": user.user_email}

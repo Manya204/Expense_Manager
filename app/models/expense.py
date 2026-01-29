@@ -1,11 +1,13 @@
-from sqlalchemy import Column, Integer, Text, Date, DateTime, DECIMAL, ForeignKey, Enum, func
+from sqlalchemy import Column, Integer, Text, Date, DECIMAL, ForeignKey, Enum
 from app.db.base import Base
 import enum
+
 
 class SplitTypeEnum(enum.Enum):
     equal = "equal"
     custom = "custom"
     percentage = "percentage"
+
 
 class Expense(Base):
     __tablename__ = "expenses"

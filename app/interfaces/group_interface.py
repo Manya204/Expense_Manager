@@ -1,9 +1,11 @@
 from pydantic import BaseModel
 
+
 class GroupCreate(BaseModel):
     id: int
     name: str
     description: str | None = None
+
 
 class GroupResponse(BaseModel):
     id: int
@@ -14,9 +16,11 @@ class GroupResponse(BaseModel):
     class Config:
         from_attributes = True
 
+
 class AddMemberRequest(BaseModel):
     group_id: int
     user_id: int
+
 
 class GroupMemberResponse(BaseModel):
     user_id: int
@@ -26,6 +30,7 @@ class GroupMemberResponse(BaseModel):
     class Config:
         from_attributes = True
 
-class RemoveMemberRequest(BaseModel): 
-    group_id: int 
+
+class RemoveMemberRequest(BaseModel):
+    group_id: int
     user_id: int

@@ -2,6 +2,8 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from app.repositories import expense_repo, group_repo, expense_split_repo
 from app.services.split_type import SplitFactory
+
+
 def split_expense(db: Session, expense_id: int, extra_params: dict = None):
     expense = expense_repo.get_expense_by_id(db, expense_id)
     if not expense:
@@ -20,7 +22,9 @@ def split_expense(db: Session, expense_id: int, extra_params: dict = None):
 
     results = []
     for user_id, amount_owed in splits.items():
-        result = expense_split_repo.add_expense_split(db, expense.id, user_id, amount_owed)
+        result = expense_split_repo.add_expense_split(
+            db, expense.id, user_id, amount_owed
+        )
         results.append(result)
 
     return results

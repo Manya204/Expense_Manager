@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey, func
 from app.db.base import Base
 
+
 class Group(Base):
     __tablename__ = "groups"
 

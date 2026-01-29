@@ -1,33 +1,45 @@
-from abc import ABC, abstractmethod 
+from abc import ABC, abstractmethod
 from app.models.expense import SplitTypeEnum
 
-class SplitType(ABC): 
-    @abstractmethod 
-    def calculate(self, amount: float, member_ids: list, extra_params: dict = None) -> dict: 
+
+class SplitType(ABC):
+    @abstractmethod
+    def calculate(
+        self, amount: float, member_ids: list, extra_params: dict = None
+    ) -> dict:
         pass
 
+
 class EqualSplit(SplitType):
-    def calculate(self, amount: float, member_ids: list, extra_params: dict = None) -> dict:
+    def calculate(
+        self, amount: float, member_ids: list, extra_params: dict = None
+    ) -> dict:
         per_person = amount / len(member_ids)
         return {user_id: per_person for user_id in member_ids}
-    
+
+
 class CustomSplit(SplitType):
-    def calculate(self, amount: float, member_ids: list, extra_params: dict = None) -> dict:
+    def calculate(
+        self, amount: float, member_ids: list, extra_params: dict = None
+    ) -> dict:
         if not extra_params or "splits" not in extra_params:
             raise ValueError("Custom splits required for custom split")
         splits = extra_params["splits"].copy()
-        
+
         total_custom = sum(splits.values())
         remaining = amount - total_custom
-        
+
         if "paid_by" in extra_params:
             paid_by_id = extra_params["paid_by"]
             splits[paid_by_id] = splits.get(paid_by_id, 0) + remaining
-        
+
         return splits
-    
+
+
 class PercentageSplit(SplitType):
-    def calculate(self, amount: float, member_ids: list, extra_params: dict = None) -> dict:
+    def calculate(
+        self, amount: float, member_ids: list, extra_params: dict = None
+    ) -> dict:
         if not extra_params or "percentages" not in extra_params:
             raise ValueError("Percentages required for percentage split")
 
@@ -36,16 +48,20 @@ class PercentageSplit(SplitType):
         if sum(percentages.values()) != 100:
             raise ValueError("Percentages must sum to 100")
 
-        splits = {user_id: round(amount * percentages.get(user_id, 0) / 100, 2) for user_id in member_ids}
-        
+        splits = {
+            user_id: round(amount * percentages.get(user_id, 0) / 100, 2)
+            for user_id in member_ids
+        }
+
         total_splits = sum(splits.values())
         remaining = round(amount - total_splits, 2)
-        
+
         if "paid_by" in extra_params:
             paid_by_id = extra_params["paid_by"]
             splits[paid_by_id] = splits.get(paid_by_id, 0) + remaining
-        
+
         return splits
+
 
 class SplitFactory:
     @staticmethod

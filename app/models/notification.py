@@ -2,10 +2,12 @@ from sqlalchemy import Column, Integer, Text, DateTime, ForeignKey, Enum, func
 from app.db.base import Base
 import enum
 
+
 class NotificationTypeEnum(enum.Enum):
     expense_added = "expense_added"
     settlement_due = "settlement_due"
     group_update = "group_update"
+
 
 class Notification(Base):
     __tablename__ = "notifications"
