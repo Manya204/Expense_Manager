@@ -356,29 +356,23 @@
               <th>Split Details</th>
             </tr>`;
             
-          for (const expense of expenses) {
-            if (!expenseSplits[expense.id]) {
-              await loadExpenseSplits(expense.id);
-            }
-          }
-            
           expenses.forEach(expense => {
             const paidBy = groupMembers.find(m => m.id === expense.paid_by) || { name: 'Unknown' };
             
             html += '<tr>';
             html += `<td>${expense.description || 'N/A'}</td>`;
-            html += `<td>${expense.amount}</td>`;
+            html += `<td>₹${expense.amount}</td>`;
             html += `<td>${expense.expense_date || expense.created_at || 'N/A'}</td>`;
             html += `<td>${paidBy.name}</td>`;
             html += `<td>${expense.split_type}</td>`;
             
             html += '<td>';
-            const splits = expenseSplits[expense.id] || [];
+            const splits = expense.splits || [];
             if (splits.length > 0) {
               html += '<div class="splits-container">';
               splits.forEach(split => {
                 const member = groupMembers.find(m => m.id === split.user_id) || { name: 'Unknown' };
-                html += `<div>${member.name}: ${split.amount_owed}</div>`;
+                html += `<div>${member.name}: ₹${split.amount_owed}</div>`;
               });
               html += '</div>';
             } else {

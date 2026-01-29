@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from app.db.session import SessionLocal
 from app.interfaces.expense_interface import AddExpenseRequest
@@ -53,3 +53,30 @@ def split_expense(
         ]
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/group_details")
+def get_group_expenses(groupId: int = Query(...), db: Session = Depends(get_db)):
+    try:
+        expenses = expense_service.get_group_expenses(db, groupId)
+        return expenses
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/{expense_id}/splits")
+def get_expense_splits(expense_id: int, db: Session = Depends(get_db)):
+    try:
+        from app.repositories import expense_repo
+        splits = expense_repo.get_expense_splits(db, expense_id)
+        return [
+            {
+                "expense_id": s.expense_id,
+                "user_id": s.user_id,
+                "amount_owed": s.amount_owed
+            }
+            for s in splits
+        ]
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+

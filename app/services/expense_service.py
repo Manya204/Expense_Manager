@@ -27,3 +27,30 @@ def add_expense(
         expense_date=expense_date,
     )
     return expense
+
+def get_group_expenses(db: Session, group_id: int):
+    expenses = expense_repo.get_expenses_by_group(db, group_id)
+    
+    result = []
+    for expense in expenses:
+        expense_dict = {
+            "id": expense.id,
+            "description": expense.description,
+            "amount": expense.amount,
+            "paid_by": expense.paid_by,
+            "split_type": expense.split_type,
+            "expense_date": str(expense.expense_date) if expense.expense_date else None,
+            "created_at": str(expense.created_at) if hasattr(expense, 'created_at') else None,
+            "splits": []
+        }
+        
+        splits = expense_repo.get_expense_splits(db, expense.id)
+        for split in splits:
+            expense_dict["splits"].append({
+                "user_id": split.user_id,
+                "amount_owed": split.amount_owed
+            })
+        
+        result.append(expense_dict)
+    
+    return result
