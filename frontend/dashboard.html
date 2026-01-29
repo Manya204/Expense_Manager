@@ -39,7 +39,8 @@
       <!-- <th>ID</th> -->
       <th>Group Name</th>
       <th>Description</th>
-      <th> View Details</th>
+      <th>View Details</th>
+      <th>Manage Expenses</th>
     </tr>
     <tr>
       <td colspan="4">No groups yet</td>
@@ -116,7 +117,7 @@
         if (!groups || groups.length === 0) {
           table.innerHTML = '<tr><th>Group Name</th><th>Description</th><th>View Details</th></tr><tr><td colspan="4">No groups yet</td></tr>';
         } else {
-          let html = '<tr><th>Group Name</th><th>Description</th><th>View Details</th></tr>';
+          let html = '<tr><th>Group Name</th><th>Description</th><th>View Details</th><th>Manage Expenses</th></tr>';
           groups.forEach(group => {
             console.log('Group:', group);
             html += '<tr>';
@@ -124,6 +125,7 @@
             html += '<td>' + group.group_name + '</td>';
             html += '<td>' + (group.description || '-') + '</td>';
             html += '<td><button onclick="viewGroup(' + group.id + ')">View</button></td>';
+            html += '<td><button onclick="manageExpenses(' + group.id + ')">Manage</button></td>';
             html += '</tr>';
           });
           table.innerHTML = html;
@@ -135,6 +137,10 @@
 
     function viewGroup(groupId) {
         window.location.href = 'group_details?groupId=' + groupId;
+    }
+
+    function manageExpenses(groupId) {
+        window.location.href = '/expenses/group_details?groupId=' + groupId;
     }
 
     checkAuth();

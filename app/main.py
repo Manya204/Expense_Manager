@@ -23,3 +23,7 @@ def dashboard():
 @app.get("/group_details") 
 def group_details(): 
     return FileResponse("frontend/group_details.html")
+
+@app.get("/expenses/group_details")
+def manage_expenses():
+    return FileResponse("frontend/expenses.html")

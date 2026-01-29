@@ -9,6 +9,7 @@
   <button onclick="loadMembers()">View Members</button>
   <button onclick="showAddMemberForm()">Add Member</button>
   <button onclick="showRemoveMemberForm()">Remove Member</button>
+  <button onclick="goBack()">Back to Dashboard</button>
 
   <div id="membersSection"></div>
   <div id="addMemberSection"></div>
@@ -47,6 +48,10 @@
         <input type="email" id="memberEmail" placeholder="Enter member email">
         <button onclick="addMember()">Add</button>
       `;
+    }
+
+    function goBack() {
+      window.location.href = '/dashboard';
     }
 
     async function addMember() {
