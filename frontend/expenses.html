@@ -30,6 +30,7 @@
     <button onclick="goBack()">Back to Dashboard</button>
     <button onclick="logout()">Logout</button>
   </div>
+  <div id="balancesSection" class="form"></div>
 
   <div class="form">
     <h2>Add Expense</h2>
@@ -71,6 +72,36 @@
     let currentUserId = null;
     let expenseSplits = {};
 
+    async function loadBalances() {
+      const qGroupId = getQueryParam('groupId') || groupId;
+      const userId = localStorage.getItem('userId');
+      if (!qGroupId || !userId) return;
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/balances/${qGroupId}/${userId}`);
+        if (!res.ok) {
+          document.getElementById('balancesSection').innerHTML = '<p>Unable to load balances</p>';
+          return;
+        }
+        const data = await res.json();
+        let html = '<h3>Your Balances</h3>';
+        html += `<p>Net balance: ${data.net_balance}</p>`;
+        if (data.details && data.details.length > 0) {
+          html += '<ul>';
+          data.details.forEach(d => {
+            const member = groupMembers.find(m => m.id === d.user_id) || { name: 'User ' + d.user_id };
+            const displayName = member.name || member.user_name || ('User ' + d.user_id);
+            html += `<li>${displayName}: ${d.amount}</li>`;
+          });
+          html += '</ul>';
+        } else {
+          html += '<p>No balance details</p>';
+        }
+        document.getElementById('balancesSection').innerHTML = html;
+      } catch (e) {
+        document.getElementById('balancesSection').innerHTML = '<p>Error loading balances</p>';
+      }
+    }
+
     function getQueryParam(param) {
       const urlParams = new URLSearchParams(window.location.search);
       return urlParams.get(param);
@@ -98,6 +129,7 @@
         
         loadGroupMembers();
         loadExpenses();
+        loadBalances();
       }
     }
 

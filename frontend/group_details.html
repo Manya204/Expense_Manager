@@ -12,6 +12,7 @@
   <button onclick="goBack()">Back to Dashboard</button>
 
   <div id="membersSection"></div>
+  <div id="balancesSection"></div>
   <div id="addMemberSection"></div>
   <div id="removeMemberSection"></div>
   <div id="message"></div>
@@ -20,11 +21,13 @@
     // Getting groupId from URL
     const params = new URLSearchParams(window.location.search);
     const groupId = params.get("groupId");
+    let groupMembers = [];
 
     async function loadMembers() {
       try {
         const response = await fetch(`http://127.0.0.1:8000/groups/${groupId}/members`);
         const members = await response.json();
+        groupMembers = members || [];
 
         let html = "<h2>Members</h2>";
         if (!members || members.length === 0) {
@@ -37,8 +40,38 @@
           html += "</ul>";
         }
         document.getElementById("membersSection").innerHTML = html;
+        return members;
       } catch (err) {
         document.getElementById("membersSection").innerHTML = "<p>Error loading members</p>";
+        return [];
+      }
+    }
+
+    async function loadBalances() {
+      const userId = localStorage.getItem('userId');
+      if (!groupId || !userId) return;
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/balances/${groupId}/${userId}`);
+        if (!res.ok) {
+          document.getElementById('balancesSection').innerHTML = '<p>Unable to load balances</p>';
+          return;
+        }
+        const data = await res.json();
+        let html = '<h2>Your Balances</h2>';
+        html += `<p>Net balance: ${data.net_balance}</p>`;
+        if (data.details && data.details.length > 0) {
+          html += '<ul>';
+          data.details.forEach(d => {
+            const member = (groupMembers.find(m => m.user_id === d.user_id) || { user_name: 'User ' + d.user_id });
+            html += `<li>${member.user_name}: ${d.amount}</li>`;
+          });
+          html += '</ul>';
+        } else {
+          html += '<p>No balance details</p>';
+        }
+        document.getElementById('balancesSection').innerHTML = html;
+      } catch (e) {
+        document.getElementById('balancesSection').innerHTML = '<p>Error loading balances</p>';
       }
     }
 
@@ -53,6 +86,13 @@
     function goBack() {
       window.location.href = '/dashboard';
     }
+
+    (async function init() {
+      if (groupId) {
+        await loadMembers();
+        await loadBalances();
+      }
+    })();
 
     async function addMember() {
       const email = document.getElementById("memberEmail").value;
