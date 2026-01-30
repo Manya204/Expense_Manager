@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, DECIMAL, ForeignKey, UniqueConstraint
+from sqlalchemy.orm import relationship
 from app.db.base import Base
 
 
@@ -10,6 +11,7 @@ class ExpenseSplit(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     amount_owed = Column(DECIMAL(10, 2), nullable=False)
 
+    expense = relationship("Expense", back_populates="splits")
     __table_args__ = (
         UniqueConstraint("expense_id", "user_id", name="uq_expense_user"),
     )

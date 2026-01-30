@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, Text, Date, DECIMAL, ForeignKey, Enum
+from sqlalchemy.orm import relationship
 from app.db.base import Base
 import enum
 
@@ -19,3 +20,5 @@ class Expense(Base):
     amount = Column(DECIMAL(10, 2), nullable=False)
     split_type = Column(Enum(SplitTypeEnum), nullable=False)
     expense_date = Column(Date, nullable=False)
+
+    splits = relationship("ExpenseSplit", back_populates="expense")
