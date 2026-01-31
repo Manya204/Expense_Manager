@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from app.controllers import user_controller, group_controller, expense_controller, balance_controller
+from app.controllers import user_controller, group_controller, expense_controller, balance_controller, settlement_controller
 
 app = FastAPI(title="Smart Expense Manager")
 
@@ -30,4 +30,5 @@ app.include_router(user_controller.router, prefix="/users", tags=["Users"])
 app.include_router(group_controller.router, prefix="/groups", tags=["Groups"])
 app.include_router(expense_controller.router, prefix="/expenses", tags=["Expenses"])
 app.include_router(balance_controller.router, prefix="/balances", tags=["Balances"])
+app.include_router(settlement_controller.router, prefix="/settlements", tags=["Settlements"])
 

@@ -1,7 +1,7 @@
 from typing import Dict, List
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
-from app.repositories import balance_repo
+from app.repositories import balance_repo, settlement_repo, group_repo
 from app.interfaces.balance_interface import UserBalanceResponse, BalanceDetail
 
 
@@ -12,6 +12,11 @@ def calculate_group_balances(db: Session, group_id: int) -> Dict[int, float]:
     for s in splits:
         balances[s.user_id] = balances.get(s.user_id, 0) - float(s.amount_owed)
         balances[s.expense.paid_by] = balances.get(s.expense.paid_by, 0) + float(s.amount_owed)
+
+    settled = settlement_repo.get_settled_amounts(db, group_id)
+    for (from_uid, to_uid), amount in settled.items():
+        balances[from_uid] = balances.get(from_uid, 0) + float(amount)
+        balances[to_uid] = balances.get(to_uid, 0) - float(amount)
 
     return balances
 
