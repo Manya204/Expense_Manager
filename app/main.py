@@ -26,6 +26,11 @@ def group_details():
 def manage_expenses():
     return FileResponse("frontend/expenses.html")
 
+
+@app.get("/settlement")
+def settlement():
+    return FileResponse("frontend/settlement.html")
+
 app.include_router(user_controller.router, prefix="/users", tags=["Users"])
 app.include_router(group_controller.router, prefix="/groups", tags=["Groups"])
 app.include_router(expense_controller.router, prefix="/expenses", tags=["Expenses"])

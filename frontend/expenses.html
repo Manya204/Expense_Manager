@@ -51,7 +51,7 @@
     <div id="expenseMessage" class="message"></div>
   </div>
 
-  <h2>Expenses for Group</h2>
+  <h2>Expenses for Group <button onclick="openSettlement()" style="margin-left:12px;padding:6px 10px;">Settle Up</button></h2>
   <table id="expensesTable">
     <tr>
       <th>Description</th>
@@ -135,6 +135,15 @@
 
     function goBack() {
       window.location.href = '/dashboard';
+    }
+
+    function openSettlement() {
+      const qGroupId = getQueryParam('groupId') || groupId;
+      if (!qGroupId) {
+        alert('No group selected');
+        return;
+      }
+      window.location.href = `/settlement?groupId=${qGroupId}`;
     }
 
     async function loadGroupMembers() {

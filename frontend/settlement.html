@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Settle Up</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    table td, table th { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    table th { background-color: #f0f0f0; }
+    .btn { padding: 6px 10px; cursor: pointer; }
+    .settle-form { margin-top: 10px; border: 1px solid #ddd; padding: 10px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <h1>Settle Up</h1>
+  <button onclick="goBack()">Back</button>
+  <div id="message"></div>
+  <div id="balancesSummary"></div>
+  <h2>Members</h2>
+  <table id="membersTable">
+    <tr><th>Name</th><th>Amount</th><th>Action</th></tr>
+    <tr><td colspan="3">Loading...</td></tr>
+  </table>
+
+  <div id="settleContainer"></div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const groupId = params.get('groupId');
+    let currentUserId = localStorage.getItem('userId') ? parseInt(localStorage.getItem('userId')) : null;
+    let members = [];
+    let balancesDetails = [];
+
+    function goBack() {
+      window.location.href = '/expenses?groupId=' + encodeURIComponent(groupId || '');
+    }
+
+    async function loadMembersAndBalances() {
+      if (!groupId || !currentUserId) {
+        document.getElementById('membersTable').innerHTML = '<tr><td colspan="3">Missing group or user</td></tr>';
+        return;
+      }
+
+      try {
+        const mres = await fetch(`http://127.0.0.1:8000/groups/${groupId}/members`);
+        if (!mres.ok) throw new Error('Failed loading members');
+        members = await mres.json();
+
+        const bres = await fetch(`http://127.0.0.1:8000/balances/${groupId}/${currentUserId}`);
+        let balancesData = { net_balance: 0, details: [] };
+        if (bres.ok) balancesData = await bres.json();
+        balancesDetails = balancesData.details || [];
+
+        renderMembersTable();
+      } catch (e) {
+        document.getElementById('membersTable').innerHTML = `<tr><td colspan="3">Error: ${e.message}</td></tr>`;
+      }
+    }
+
+    function findDetailForUser(uid) {
+      const d = balancesDetails.find(x => x.user_id === uid);
+      return d ? d.amount : 0;
+    }
+
+    function renderMembersTable() {
+      const table = document.getElementById('membersTable');
+      if (!members || members.length === 0) {
+        table.innerHTML = '<tr><td colspan="3">No members</td></tr>';
+        return;
+      }
+
+      let html = '<tr><th>Name</th><th>Amount</th><th>Action</th></tr>';
+      members.forEach(m => {
+        if (m.user_id === currentUserId) return;
+        const amount = findDetailForUser(m.user_id);
+        const display = (amount === 0) ? '₹0' : (amount > 0 ? `₹${amount}` : `-₹${Math.abs(amount)}`);
+        let action = '';
+        if (amount < 0) {
+          action = `<button class="btn" onclick="showSettleForm(${m.user_id}, '${escapeHtml(m.user_name)}', ${Math.abs(amount)})">Settle</button>`;
+        }
+        html += `<tr><td>${m.user_name}</td><td>${display}</td><td>${action}</td></tr>`;
+      });
+      table.innerHTML = html;
+
+      document.getElementById('balancesSummary').innerHTML = `<p>Your net balance: ₹${balancesDataNet()}</p>`;
+    }
+
+    function balancesDataNet() {
+      return (balancesDetails ? balancesDetails.reduce((acc, d) => acc + d.amount, 0) : 0);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showSettleForm(toUserId, toUserName, maxAmount) {
+      const container = document.getElementById('settleContainer');
+      container.innerHTML = `
+        <div class="settle-form">
+          <h3>Settle with ${toUserName}</h3>
+          <label>Amount: </label>
+          <input type="number" id="settleAmount" step="0.01" min="0.01" value="${maxAmount}"><br>
+          <button onclick="submitSettle(${toUserId})" class="btn">Confirm</button>
+          <button onclick="document.getElementById('settleContainer').innerHTML = ''" class="btn">Cancel</button>
+        </div>
+      `;
+    }
+
+    async function submitSettle(toUserId) {
+      const val = parseFloat(document.getElementById('settleAmount').value);
+      if (!val || val <= 0) {
+        alert('Please enter a valid amount');
+        return;
+      }
+
+      const payload = {
+        group_id: parseInt(groupId),
+        from_user_id: currentUserId,
+        to_user_id: toUserId,
+        amount: val
+      };
+
+      try {
+        const res = await fetch('http://127.0.0.1:8000/settlements', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          alert('Error: ' + text);
+          return;
+        }
+        document.getElementById('message').innerHTML = '<p class="success">Settlement recorded</p>';
+        document.getElementById('settleContainer').innerHTML = '';
+        await loadMembersAndBalances();
+      } catch (e) {
+        alert('Error: ' + e.message);
+      }
+    }
+
+    (function init() {
+      if (!groupId) {
+        document.getElementById('membersTable').innerHTML = '<tr><td colspan="3">No group selected</td></tr>';
+        return;
+      }
+      if (!currentUserId) {
+        document.getElementById('membersTable').innerHTML = '<tr><td colspan="3">Not logged in</td></tr>';
+        return;
+      }
+      loadMembersAndBalances();
+    })();
+  </script>
+</body>
+</html>
