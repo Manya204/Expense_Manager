@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 import logging
-from app.db.session import SessionLocal
+from app.dependencies import get_db
 from app.interfaces.group_interface import (
     GroupCreate,
     GroupResponse,
@@ -13,14 +13,6 @@ from sqlalchemy.exc import IntegrityError
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 @router.post("/create", response_model=GroupResponse)

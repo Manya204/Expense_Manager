@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 import logging
 import asyncio
-from app.db.session import SessionLocal
+from app.dependencies import get_db
 from app.interfaces.expense_interface import AddExpenseRequest
 from app.interfaces.split_interface import SplitRequest
 from app.services import expense_service
@@ -35,14 +35,6 @@ def send_notifications_background(
         logger.error(
             f"[BackgroundNotification] Error in background notification task: {str(e)}"
         )
-
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 @router.post("/{group_id}/add-expenses")

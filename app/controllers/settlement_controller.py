@@ -1,20 +1,12 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 import logging
-from app.db.session import SessionLocal
+from app.dependencies import get_db
 from app.services import settlement_service
 from app.interfaces.settlement_interface import SettlementCreate, SettlementResponse
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 @router.post("/", response_model=SettlementResponse)

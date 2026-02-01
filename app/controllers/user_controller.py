@@ -1,20 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 import logging
-from app.db.session import SessionLocal
+from app.dependencies import get_db
 from app.interfaces.user_interface import UserCreate, UserLogin, UserResponse
 from app.services import user_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 @router.post("/register", response_model=UserResponse)
