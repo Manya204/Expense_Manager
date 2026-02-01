@@ -66,11 +66,16 @@ class PercentageSplit(SplitType):
 class SplitFactory:
     @staticmethod
     def get_split_type(split_type: str) -> SplitType:
-        if split_type == SplitTypeEnum.equal:
+        if isinstance(split_type, SplitTypeEnum):
+            st_val = split_type.value
+        else:
+            st_val = str(split_type).lower()
+
+        if st_val == SplitTypeEnum.equal.value:
             return EqualSplit()
-        elif split_type == SplitTypeEnum.percentage:
+        elif st_val == SplitTypeEnum.percentage.value:
             return PercentageSplit()
-        elif split_type == SplitTypeEnum.custom:
+        elif st_val == SplitTypeEnum.custom.value:
             return CustomSplit()
         else:
             raise ValueError(f"Unknown split type: {split_type}")
