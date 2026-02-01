@@ -1,9 +1,55 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from contextlib import asynccontextmanager
+import logging
+import asyncio
 from app.controllers import user_controller, group_controller, expense_controller, balance_controller, settlement_controller
+from app.utils.logging_config import logger
+from app.services.background_tasks import periodic_balance_recomputation
 
-app = FastAPI(title="Smart Expense Manager")
+logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
+logging.getLogger("sqlalchemy.pool").setLevel(logging.WARNING)
+
+logger.info("[Startup] Smart Expense Manager starting up...")
+
+background_tasks = []
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Lifespan context manager for FastAPI app.
+    Demonstrates asyncio task management and scheduled tasks.
+    """
+    logger.info("[Lifespan] Application startup event triggered")
+    
+    try:
+        balance_task = asyncio.create_task(periodic_balance_recomputation(interval=300))
+        background_tasks.append(balance_task)
+        logger.info("[Lifespan] Started periodic balance recomputation task")
+    except Exception as e:
+        logger.error(f"[Lifespan] Error starting background tasks: {str(e)}")
+    
+    yield
+    
+    logger.info("[Lifespan] Application shutdown event triggered")
+    
+    try:
+        for task in background_tasks:
+            if not task.done():
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+        
+        logger.info(f"[Lifespan] Cancelled {len(background_tasks)} background tasks")
+    except Exception as e:
+        logger.error(f"[Lifespan] Error cancelling background tasks: {str(e)}")
+
+
+app = FastAPI(title="Smart Expense Manager", lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory="frontend"), name="static")
 

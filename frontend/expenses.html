@@ -261,6 +261,9 @@
         
         extraParams = { splits };
       }
+      else if (splitType === 'equal') {
+        extraParams = { selected_members: selectedMembersArray };
+      }
 
       try {
         const expenseResponse = await fetch(`http://127.0.0.1:8000/expenses/${groupId}/add-expenses`, {
