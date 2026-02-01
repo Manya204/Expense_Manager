@@ -29,12 +29,14 @@ def create_expense(
 def get_expense_by_id(db: Session, expense_id: int) -> Expense | None:
     return db.query(Expense).filter(Expense.id == expense_id).first()
 
+
 def get_expenses_by_group(db: Session, group_id: int):
     return db.query(Expense).filter(Expense.group_id == group_id).all()
 
 
 def get_expense_splits(db: Session, expense_id: int):
     return db.query(ExpenseSplit).filter(ExpenseSplit.expense_id == expense_id).all()
+
 
 def delete_expense(db: Session, expense_id: int):
     db.query(ExpenseSplit).filter(ExpenseSplit.expense_id == expense_id).delete()

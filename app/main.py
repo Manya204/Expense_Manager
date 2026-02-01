@@ -4,7 +4,13 @@ from fastapi.responses import FileResponse
 from contextlib import asynccontextmanager
 import logging
 import asyncio
-from app.controllers import user_controller, group_controller, expense_controller, balance_controller, settlement_controller
+from app.controllers import (
+    user_controller,
+    group_controller,
+    expense_controller,
+    balance_controller,
+    settlement_controller,
+)
 from app.utils.logging_config import logger
 from app.services.background_tasks import periodic_balance_recomputation
 
@@ -23,18 +29,18 @@ async def lifespan(app: FastAPI):
     Demonstrates asyncio task management and scheduled tasks.
     """
     logger.info("[Lifespan] Application startup event triggered")
-    
+
     try:
         balance_task = asyncio.create_task(periodic_balance_recomputation(interval=300))
         background_tasks.append(balance_task)
         logger.info("[Lifespan] Started periodic balance recomputation task")
     except Exception as e:
         logger.error(f"[Lifespan] Error starting background tasks: {str(e)}")
-    
+
     yield
-    
+
     logger.info("[Lifespan] Application shutdown event triggered")
-    
+
     try:
         for task in background_tasks:
             if not task.done():
@@ -43,7 +49,7 @@ async def lifespan(app: FastAPI):
                     await task
                 except asyncio.CancelledError:
                     pass
-        
+
         logger.info(f"[Lifespan] Cancelled {len(background_tasks)} background tasks")
     except Exception as e:
         logger.error(f"[Lifespan] Error cancelling background tasks: {str(e)}")
@@ -52,6 +58,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Smart Expense Manager", lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory="frontend"), name="static")
+
 
 @app.get("/")
 def root():
@@ -77,9 +84,11 @@ def manage_expenses():
 def settlement():
     return FileResponse("frontend/settlement.html")
 
+
 app.include_router(user_controller.router, prefix="/users", tags=["Users"])
 app.include_router(group_controller.router, prefix="/groups", tags=["Groups"])
 app.include_router(expense_controller.router, prefix="/expenses", tags=["Expenses"])
 app.include_router(balance_controller.router, prefix="/balances", tags=["Balances"])
-app.include_router(settlement_controller.router, prefix="/settlements", tags=["Settlements"])
-
+app.include_router(
+    settlement_controller.router, prefix="/settlements", tags=["Settlements"]
+)

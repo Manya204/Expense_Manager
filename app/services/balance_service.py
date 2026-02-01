@@ -2,7 +2,7 @@ from typing import Dict, List
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 import logging
-from app.repositories import balance_repo, settlement_repo, group_repo
+from app.repositories import balance_repo, settlement_repo
 from app.interfaces.balance_interface import UserBalanceResponse, BalanceDetail
 
 logger = logging.getLogger(__name__)
@@ -15,17 +15,23 @@ def calculate_group_balances(db: Session, group_id: int) -> Dict[int, float]:
 
         for s in splits:
             balances[s.user_id] = balances.get(s.user_id, 0) - float(s.amount_owed)
-            balances[s.expense.paid_by] = balances.get(s.expense.paid_by, 0) + float(s.amount_owed)
+            balances[s.expense.paid_by] = balances.get(s.expense.paid_by, 0) + float(
+                s.amount_owed
+            )
 
         settled = settlement_repo.get_settled_amounts(db, group_id)
         for (from_uid, to_uid), amount in settled.items():
             balances[from_uid] = balances.get(from_uid, 0) + float(amount)
             balances[to_uid] = balances.get(to_uid, 0) - float(amount)
 
-        logger.info(f"[CalculateBalances] Group balances computed: group_id={group_id}, users_count={len(balances)}")
+        logger.info(
+            f"[CalculateBalances] Group balances computed: group_id={group_id}, users_count={len(balances)}"
+        )
         return balances
     except Exception as e:
-        logger.error(f"[CalculateBalances] Error calculating balances: group_id={group_id}, error={str(e)}")
+        logger.error(
+            f"[CalculateBalances] Error calculating balances: group_id={group_id}, error={str(e)}"
+        )
         raise
 
 
@@ -41,22 +47,30 @@ def generate_settlement_pairs(balances: Dict[int, float]) -> List[Dict]:
             creditor_id, creditor_bal = creditors[j]
 
             payment = min(abs(debtor_bal), creditor_bal)
-            settlements.append({
-                "from_user_id": debtor_id,
-                "to_user_id": creditor_id,
-                "amount": payment
-            })
+            settlements.append(
+                {
+                    "from_user_id": debtor_id,
+                    "to_user_id": creditor_id,
+                    "amount": payment,
+                }
+            )
 
             debtors[i] = (debtor_id, debtor_bal + payment)
             creditors[j] = (creditor_id, creditor_bal - payment)
 
-            if debtors[i][1] == 0: i += 1
-            if creditors[j][1] == 0: j += 1
+            if debtors[i][1] == 0:
+                i += 1
+            if creditors[j][1] == 0:
+                j += 1
 
-        logger.info(f"[GenerateSettlements] Settlement pairs generated: pairs_count={len(settlements)}")
+        logger.info(
+            f"[GenerateSettlements] Settlement pairs generated: pairs_count={len(settlements)}"
+        )
         return settlements
     except Exception as e:
-        logger.error(f"[GenerateSettlements] Error generating settlement pairs: error={str(e)}")
+        logger.error(
+            f"[GenerateSettlements] Error generating settlement pairs: error={str(e)}"
+        )
         raise
 
 
@@ -78,5 +92,5 @@ def get_user_balances(db: Session, group_id: int, user_id: int) -> UserBalanceRe
         user_id=user_id,
         group_id=group_id,
         net_balance=balances[user_id],
-        details=details
+        details=details,
     )

@@ -1,6 +1,5 @@
 from logging.config import fileConfig
 import sys
-import os
 from pathlib import Path
 
 from sqlalchemy import engine_from_config
@@ -25,13 +24,6 @@ if config.config_file_name is not None:
 from app.db.base import Base
 
 # Import all models to register them with Base
-from app.models.user import User
-from app.models.group import Group
-from app.models.group_member import GroupMember
-from app.models.expense import Expense
-from app.models.expense_split import ExpenseSplit
-from app.models.notification import Notification
-from app.models.settlement import Settlement
 
 target_metadata = Base.metadata
 

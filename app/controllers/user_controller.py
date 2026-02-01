@@ -23,7 +23,9 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
         new_user = user_service.register_user(
             db, user.user_name, user.user_email, user.password
         )
-        logger.info(f"[Register] User created: user_id={new_user.id}, email={new_user.user_email}")
+        logger.info(
+            f"[Register] User created: user_id={new_user.id}, email={new_user.user_email}"
+        )
         return new_user
     except ValueError as e:
         logger.error(f"[Register] User registration failed: {str(e)}")
@@ -34,7 +36,9 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 def login(user: UserLogin, db: Session = Depends(get_db)):
     try:
         logged_in_user = user_service.login_user(db, user.user_email, user.password)
-        logger.info(f"[Login] User logged in: user_id={logged_in_user.id}, email={logged_in_user.user_email}")
+        logger.info(
+            f"[Login] User logged in: user_id={logged_in_user.id}, email={logged_in_user.user_email}"
+        )
         return logged_in_user
     except ValueError as e:
         logger.error(f"[Login] Login failed: email={user.user_email}, error={str(e)}")

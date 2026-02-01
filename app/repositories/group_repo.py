@@ -22,14 +22,17 @@ def add_member(db: Session, group_id: int, user_id: int):
 
 def get_groups_by_user(db: Session, user_id: int):
     from sqlalchemy import or_
+
     return (
         db.query(Group)
         .filter(
             or_(
                 Group.created_by == user_id,
                 Group.id.in_(
-                    db.query(GroupMember.group_id).filter(GroupMember.user_id == user_id)
-                )
+                    db.query(GroupMember.group_id).filter(
+                        GroupMember.user_id == user_id
+                    )
+                ),
             )
         )
         .distinct()

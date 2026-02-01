@@ -3,12 +3,14 @@ from app.models.settlement import Settlement
 from typing import List
 
 
-def create_settlement(db: Session, group_id: int, from_user_id: int, to_user_id: int, amount: float):
+def create_settlement(
+    db: Session, group_id: int, from_user_id: int, to_user_id: int, amount: float
+):
     settlement = Settlement(
         group_id=group_id,
         from_user_id=from_user_id,
         to_user_id=to_user_id,
-        amount=amount
+        amount=amount,
     )
     db.add(settlement)
     db.commit()
