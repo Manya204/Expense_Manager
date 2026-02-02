@@ -25,7 +25,7 @@
 
     async function loadMembers() {
       try {
-        const response = await fetch(`http://127.0.0.1:8000/groups/${groupId}/members`);
+        const response = await fetch(`http://localhost:8000/groups/${groupId}/members`);
         const members = await response.json();
         groupMembers = members || [];
 
@@ -51,7 +51,7 @@
       const userId = localStorage.getItem('userId');
       if (!groupId || !userId) return;
       try {
-        const res = await fetch(`http://127.0.0.1:8000/balances/${groupId}/${userId}`);
+        const res = await fetch(`http://localhost:8000/balances/${groupId}/${userId}`);
         if (!res.ok) {
           document.getElementById('balancesSection').innerHTML = '<p>Unable to load balances</p>';
           return;
@@ -103,13 +103,13 @@
 
       try {
         // Step 1: Find user by email
-        const res = await fetch(`http://127.0.0.1:8000/users/find-user?email=${email}`);
+        const res = await fetch(`http://localhost:8000/users/find-user?email=${email}`);
         if (!res.ok) {
           document.getElementById("message").innerHTML = "<p>User not found</p>";
           return;
         }
         const user = await res.json();
-        const addRes = await fetch("http://127.0.0.1:8000/groups/${groupId}/add-member", {
+        const addRes = await fetch("http://localhost:8000/groups/${groupId}/add-member", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ group_id: parseInt(groupId), user_id: parseInt(user.id) })
@@ -143,14 +143,14 @@
       }
 
       try {
-        const res = await fetch(`http://127.0.0.1:8000/users/find-user?email=${email}`);
+        const res = await fetch(`http://localhost:8000/users/find-user?email=${email}`);
         if (!res.ok) {
           document.getElementById("message").innerHTML = "<p>User not found</p>";
           return;
         }
         const user = await res.json();
 
-        const removeRes = await fetch("http://127.0.0.1:8000/groups/${groupId}/remove-member", {
+        const removeRes = await fetch("http://localhost:8000/groups/${groupId}/remove-member", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ group_id: parseInt(groupId), user_id: parseInt(user.id) })

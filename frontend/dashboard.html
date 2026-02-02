@@ -75,7 +75,7 @@
       }
 
       try {
-        const response = await fetch('http://127.0.0.1:8000/groups/create', {
+        const response = await fetch('http://localhost:8000/groups/create', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -107,7 +107,7 @@
       console.log('Loading groups for user:', userId);
       
       try {
-        const response = await fetch('http://127.0.0.1:8000/groups/user/' + userId);
+        const response = await fetch('http://localhost:8000/groups/user/' + userId);
         console.log('Load groups response status:', response.status);
         
         const groups = await response.json();

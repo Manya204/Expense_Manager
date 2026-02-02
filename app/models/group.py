@@ -4,6 +4,7 @@ from app.db.base import Base
 
 class Group(Base):
     __tablename__ = "groups"
+    # __table_args__ = {"mysql_quote": True}
 
     id = Column(Integer, primary_key=True, index=True)
     created_by = Column(Integer, ForeignKey("users.id"), nullable=False)

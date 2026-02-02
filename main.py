@@ -1,5 +1,7 @@
 import uvicorn
 from app.main import app
+from app.db.base import Base
+from app.db.session import engine
 
 
 def main():
@@ -7,4 +9,6 @@ def main():
 
 
 if __name__ == "__main__":
+    Base.metadata.create_all(engine)
+    print("Database tables created.")
     main()
