@@ -1,93 +1,250 @@
-# smart_expense_manager
+# Smart Group Expense Manager
 
+A full-stack group expense management system that helps friends and groups track shared expenses, split bills fairly, and settle up efficiently. Built with Python FastAPI backend, MySQL database, and a modern HTML/CSS/JavaScript frontend.
 
+---
 
-## Getting started
+## 🎯 Project Overview
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+**Problem Statement:**
+Groups currently track expenses in chats and spreadsheets, leading to confusion and no single source of truth.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+**Solution:**
+A complete expense management system where users can:
+- Create and manage groups
+- Add members to groups
+- Record expenses with flexible split options (equal, custom, percentage-based)
+- Track individual balances per group
+- Generate settlement suggestions
+- View detailed expense breakdowns
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## ✅ Core Features Implemented
+
+### 1. **Users and Groups Management**
+- ✅ User registration and authentication
+- ✅ Create and manage groups
+- ✅ Add/remove members from groups
+- ✅ List all groups and group members
+- ✅ Password hashing with security best practices
+
+### 2. **Expense Management**
+- ✅ Add expenses with payer, amount, description, date, and group
+- ✅ **Equal Split** - Divide expenses equally among members with proper rounding (e.g., $1 split 3 ways = 0.33, 0.33, 0.34)
+- ✅ **Custom Split** - Define specific amounts for each member
+- ✅ **Percentage-based Split** - Split by percentage distribution
+- ✅ List expenses per group with split details
+- ✅ View expense history with filters
+
+### 3. **Balance and Settlement**
+- ✅ Compute net balance per member in each group
+- ✅ Show who owes whom and how much
+- ✅ Generate settlement suggestions
+- ✅ Settle up between members
+- ✅ Track settlement history
+
+---
+
+## 🎁 Extra Features Implemented
+
+### Advanced Features Beyond Requirements:
+- ✅ **Frontend UI** - Complete HTML/CSS/JavaScript dashboard
+- ✅ **Dashboard** - View all groups, create new groups, quick stats
+- ✅ **Expense Management Interface** - Add, view, and manage expenses with visual details
+- ✅ **Settlement Calculator** - Interactive settlement page with payment suggestions
+- ✅ **User Authentication** - Login/logout with session management
+- ✅ **Balance Tracking** - Real-time balance display per group
+- ✅ **Database Seeding** - Automated test data generation with various split types
+- ✅ **Repository Pattern** - Clean separation of data access logic
+- ✅ **Service Layer** - Business logic isolation
+- ✅ **Dynamic Member Selection** - Flexible member selection for splits without forced inclusion
+
+---
+
+## 🛠 Technology Stack
+
+### Backend
+- **Framework**: FastAPI (Python)
+- **Database**: MySQL 8.0
+- **ORM**: SQLAlchemy
+- **Database Migrations**: Alembic
+- **Password Hashing**: Passlib with bcrypt
+- **Type Hints**: Full type annotation throughout
+
+### Frontend
+- **HTML5** - Semantic markup
+- **CSS3** - Responsive styling
+- **JavaScript (Vanilla)** - No frameworks, pure JS for simplicity
+- **Fetch API** - For REST API communication
+
+### DevOps & Tools
+- **Containerization**: Docker & Docker Compose
+- **Database**: MySQL with persistent volumes
+- **Logging**: Python logging module
+- **Code Quality**: Type hints, structured error handling
+
+---
+
+## 📁 Project Structure
 
 ```
-cd existing_repo
-git remote add origin https://git.epam.com/manya_malhotra/smart_expense_manager.git
-git branch -M main
-git push -uf origin main
+smart-expense-manager/
+├── backend/                  # Backend application
+│   ├── app/                  # FastAPI application
+│   ├── alembic/              # Alembic migrations
+│   ├── tests/                # Backend tests
+│   ├── Dockerfile            # Dockerfile for backend
+│   └── requirements.txt      # Python dependencies
+│
+├── frontend/                 # Frontend application
+│   ├── public/               # Public assets
+│   ├── src/                  # Source files
+│   ├── index.html           # Main HTML file
+│   ├── styles.css           # Global styles
+│   ├── app.js                # Main JavaScript file
+│   └── package.json          # Node.js dependencies
+│
+├── docker-compose.yml        # Docker Compose configuration
+├── README.md                 # Project documentation
+└── .gitignore                # Git ignore file
 ```
 
-## Integrate with your tools
+---
 
-- [ ] [Set up project integrations](https://git.epam.com/manya_malhotra/smart_expense_manager/-/settings/integrations)
+## 🚀 Getting Started
 
-## Collaborate with your team
+To get a local copy up and running, follow these simple steps.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Prerequisites
 
-## Test and Deploy
+- Docker and Docker Compose installed
+- Git installed
+- Node.js and npm installed (for frontend development)
+- Python 3.8+ and pip installed (for backend development)
 
-Use the built-in continuous integration in GitLab.
+### Clone the repository
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+```bash
+git clone https://git.epam.com/manya_malhotra/smart_expense_manager.git
+cd smart_expense_manager
+```
 
-***
+### Backend Setup
 
-# Editing this README
+1. Navigate to the backend directory:
+    ```bash
+    cd backend
+    ```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+2. (Optional) Create a virtual environment:
+    ```bash
+    python -m venv venv
+    source venv/bin/activate  # On Windows use `venv\Scripts\activate`
+    ```
 
-## Suggestions for a good README
+3. Install Python dependencies:
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+4. Run database migrations:
+    ```bash
+    alembic upgrade head
+    ```
 
-## Name
-Choose a self-explaining name for your project.
+5. Start the backend server:
+    ```bash
+    uvicorn app.main:app --reload
+    ```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Frontend Setup
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+1. Navigate to the frontend directory:
+    ```bash
+    cd ../frontend
+    ```
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+2. Install Node.js dependencies:
+    ```bash
+    npm install
+    ```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+3. Start the frontend development server:
+    ```bash
+    npm start
+    ```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### Docker Setup (Optional)
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+To run the application using Docker, use the provided Docker Compose configuration.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+1. Build and start the containers:
+    ```bash
+    docker-compose up --build
+    ```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+2. Access the application at `http://localhost`.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+---
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## 📚 Usage
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+1. Register a new user or login with an existing account.
+2. Create a new group and add members.
+3. Record expenses with flexible split options.
+4. View individual balances and settlement suggestions.
+5. Settle up with group members.
 
-## License
-For open source projects, say how it is licensed.
+---
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## 🤝 Contributing
+
+Contributions are welcome! Please follow these steps:
+
+1. Fork the repository
+2. Create a new branch (`git checkout -b feature/YourFeature`)
+3. Make your changes
+4. Commit your changes (`git commit -m 'Add some feature'`)
+5. Push to the branch (`git push origin feature/YourFeature`)
+6. Open a pull request
+
+Please ensure your code follows the project's coding standards and includes relevant tests.
+
+---
+
+## 📝 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 📅 Roadmap
+
+Future enhancements and features planned for the project:
+
+- Mobile application development
+- Advanced analytics and reporting
+- Integration with payment gateways
+- Support for multiple currencies and languages
+- Enhanced security features
+
+---
+
+## 👥 Authors and Acknowledgments
+
+- **Manya Malhotra** - *Initial work* - [manya_malhotra](https://git.epam.com/manya_malhotra)
+
+Special thanks to [OpenAI](https://openai.com) for their GPT-3 technology, which was used to assist in the development of this project.
+
+---
+
+## 📞 Support
+
+For support, please open an issue on the GitLab repository or contact the project maintainer.
+
+---
+
+## 🔄 Project Status
+
+The project is currently in active development. Check the [issues](https://git.epam.com/manya_malhotra/smart_expense_manager/-/issues) for current tasks and feature requests.
