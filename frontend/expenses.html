@@ -37,6 +37,10 @@
     <input type="text" id="expenseDescription" placeholder="Expense Description" required><br>
     <input type="number" id="expenseAmount" placeholder="Amount" step="0.01" required><br>
     <input type="date" id="expenseDate" required><br>
+    <label for="paidBy">Paid By:</label><br>
+    <select id="paidBy" required>
+      <option value="">Select who paid</option>
+    </select><br>
     <label for="splitType">Split Type:</label><br>
     <select id="splitType" onchange="updateMembersDisplay()">
       <option value="equal">Equal</option>
@@ -158,9 +162,21 @@
         const members = await response.json();
         groupMembers = members.map(m => ({ id: m.user_id, name: m.user_name }));
         updateMembersDisplay();
+        populatePaidByDropdown();
       } catch (error) {
         console.error('Error loading group members:', error);
       }
+    }
+
+    function populatePaidByDropdown() {
+      const paidBySelect = document.getElementById('paidBy');
+      let html = '<option value="">Select who paid</option>';
+      
+      groupMembers.forEach(member => {
+        html += `<option value="${member.id}">${member.name}</option>`;
+      });
+      
+      paidBySelect.innerHTML = html;
     }
 
     function updateMembersDisplay() {
@@ -170,10 +186,8 @@
 
       groupMembers.forEach((member) => {
         html += '<div class="member-item">';
-        const isCurrentUser = member.id === currentUserId;
-        html += `<input type="checkbox" id="member_${member.id}" name="member_${member.id}" value="${member.id}" 
-                ${isCurrentUser ? 'checked disabled' : ''}>`;
-        html += `<label for="member_${member.id}">${member.name} ${isCurrentUser ? '(You)' : ''}</label>`;
+        html += `<input type="checkbox" id="member_${member.id}" name="member_${member.id}" value="${member.id}">`;
+        html += `<label for="member_${member.id}">${member.name}</label>`;
         
         if (splitType === 'percentage') {
           html += `<input type="number" id="amount_${member.id}" class="member-input" placeholder="Percentage %" step="0.01" min="0">`;
@@ -191,6 +205,7 @@
       const amount = parseFloat(document.getElementById('expenseAmount').value);
       const expenseDate = document.getElementById('expenseDate').value;
       const splitType = document.getElementById('splitType').value;
+      const paidBy = parseInt(document.getElementById('paidBy').value);
       const messageDiv = document.getElementById('expenseMessage');
 
       if (!description || isNaN(amount) || amount <= 0 || !expenseDate) {
@@ -203,6 +218,11 @@
         return;
       }
 
+      if (isNaN(paidBy) || paidBy <= 0) {
+        messageDiv.innerHTML = '<p class="error">Please select who paid</p>';
+        return;
+      }
+
       const selectedMembers = new Set();
       groupMembers.forEach(member => {
         const checkbox = document.getElementById(`member_${member.id}`);
@@ -211,10 +231,8 @@
         }
       });
 
-      selectedMembers.add(currentUserId);
-
-      if (selectedMembers.size < 2) {
-        messageDiv.innerHTML = '<p class="error">Please select at least one other member to split with</p>';
+      if (selectedMembers.size < 1) {
+        messageDiv.innerHTML = '<p class="error">Please select at least one member to split with</p>';
         return;
       }
 
@@ -228,7 +246,7 @@
         selectedMembersArray.forEach(memberId => {
           const percentInput = document.getElementById(`amount_${memberId}`);
           const percent = parseFloat(percentInput ? percentInput.value : 0) || 0;
-          if (percent > 0) {  // Only include positive percentages
+          if (percent > 0) {
             percentages[memberId] = percent;
             totalPercentage += percent;
           }
@@ -248,7 +266,7 @@
         selectedMembersArray.forEach(memberId => {
           const amountInput = document.getElementById(`amount_${memberId}`);
           const memberAmount = parseFloat(amountInput ? amountInput.value : 0) || 0;
-          if (memberAmount > 0) {  // Only include positive amounts
+          if (memberAmount > 0) {
             splits[memberId] = memberAmount;
             totalAmount += memberAmount;
           }
@@ -271,7 +289,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             group_id: parseInt(groupId),
-            paid_by: currentUserId,
+            paid_by: paidBy,
             description: description,
             amount: amount,
             split_type: splitType,
@@ -327,7 +345,7 @@
           
           groupMembers.forEach(member => {
             const checkbox = document.getElementById(`member_${member.id}`);
-            if (checkbox && !checkbox.disabled) checkbox.checked = false;
+            if (checkbox) checkbox.checked = false;
             
             const amountInput = document.getElementById(`amount_${member.id}`);
             if (amountInput) amountInput.value = '';
@@ -399,7 +417,7 @@
               <th>Split Type</th>
               <th>Split Details</th>
             </tr>`;
-            
+          
           expenses.forEach(expense => {
             const paidBy = groupMembers.find(m => m.id === expense.paid_by) || { name: 'Unknown' };
             
