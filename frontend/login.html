@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input { padding: 8px; margin: 5px 0; width: 300px; }
+    button { padding: 8px 15px; margin: 5px; cursor: pointer; }
+    .form { margin-bottom: 20px; }
+    .message { margin-top: 10px; padding: 10px; }
+    .error { color: red; }
+    .success { color: green; }
+  </style>
+</head>
+<body>
+  <h1>Smart Expense Manager</h1>
+  
+  <div id="loginSection" class="form">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email" required><br>
+      <input type="password" id="loginPassword" placeholder="Password" required><br>
+      <button type="submit">Login</button>
+      <button type="button" onclick="showRegister()">Register</button>
+    </form>
+    <div id="loginMessage" class="message"></div>
+  </div>
+
+  <div id="registerSection" class="form" style="display:none;">
+    <h2>Register</h2>
+    <form id="registerForm">
+      <input type="text" id="registerName" placeholder="Username" required><br>
+      <input type="email" id="registerEmail" placeholder="Email" required><br>
+      <input type="password" id="registerPassword" placeholder="Password" required><br>
+      <button type="submit">Register</button>
+      <button type="button" onclick="showLogin()">Back to Login</button>
+    </form>
+    <div id="registerMessage" class="message"></div>
+  </div>
+
+  <script>
+    function showRegister() {
+      document.getElementById('loginSection').style.display = 'none';
+      document.getElementById('registerSection').style.display = 'block';
+    }
+    
+    function showLogin() {
+      document.getElementById('loginSection').style.display = 'block';
+      document.getElementById('registerSection').style.display = 'none';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const response = await fetch('http://localhost:8000/users/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value
+        })
+      });
+      
+      const data = await response.json();
+      if (response.ok) {
+        localStorage.setItem('userId', data.id);
+        localStorage.setItem('userName', data.user_name);
+        window.location.href = '/dashboard';
+      } else {
+        document.getElementById('loginMessage').innerHTML = '<p class="error">' + data.detail + '</p>';
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const response = await fetch('http://localhost:8000/users/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_name: document.getElementById('registerName').value,
+          user_email: document.getElementById('registerEmail').value,
+          password: document.getElementById('registerPassword').value
+        })
+      });
+      
+      const data = await response.json();
+      if (response.ok) {
+        document.getElementById('registerMessage').innerHTML = '<p class="success">Registration successful! Please login.</p>';
+        setTimeout(() => showLogin(), 1500);
+      } else {
+        document.getElementById('registerMessage').innerHTML = '<p class="error">' + data.detail + '</p>';
+      }
+    });
+  </script>
+</body>
+</html>

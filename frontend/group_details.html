@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Group Details</title>
+</head>
+<body>
+  <h1>Group Details</h1>
+
+  <button onclick="loadMembers()">View Members</button>
+  <button onclick="showAddMemberForm()">Add Member</button>
+  <button onclick="showRemoveMemberForm()">Remove Member</button>
+  <button onclick="goBack()">Back to Dashboard</button>
+
+  <div id="membersSection"></div>
+  <div id="balancesSection"></div>
+  <div id="addMemberSection"></div>
+  <div id="removeMemberSection"></div>
+  <div id="message"></div>
+
+  <script>
+    // Getting groupId from URL
+    const params = new URLSearchParams(window.location.search);
+    const groupId = params.get("groupId");
+    let groupMembers = [];
+
+    async function loadMembers() {
+      try {
+        const response = await fetch(`http://localhost:8000/groups/${groupId}/members`);
+        const members = await response.json();
+        groupMembers = members || [];
+
+        let html = "<h2>Members</h2>";
+        if (!members || members.length === 0) {
+          html += "<p>No members yet</p>";
+        } else {
+          html += "<ul>";
+          members.forEach(m => {
+            html += `<li>${m.user_name} (${m.user_email})</li>`;
+          });
+          html += "</ul>";
+        }
+        document.getElementById("membersSection").innerHTML = html;
+        return members;
+      } catch (err) {
+        document.getElementById("membersSection").innerHTML = "<p>Error loading members</p>";
+        return [];
+      }
+    }
+
+    async function loadBalances() {
+      const userId = localStorage.getItem('userId');
+      if (!groupId || !userId) return;
+      try {
+        const res = await fetch(`http://localhost:8000/balances/${groupId}/${userId}`);
+        if (!res.ok) {
+          document.getElementById('balancesSection').innerHTML = '<p>Unable to load balances</p>';
+          return;
+        }
+        const data = await res.json();
+        let html = '<h2>Your Balances</h2>';
+        html += `<p>Net balance: ${data.net_balance}</p>`;
+        if (data.details && data.details.length > 0) {
+          html += '<ul>';
+          data.details.forEach(d => {
+            const member = (groupMembers.find(m => m.user_id === d.user_id) || { user_name: 'User ' + d.user_id });
+            html += `<li>${member.user_name}: ${d.amount}</li>`;
+          });
+          html += '</ul>';
+        } else {
+          html += '<p>No balance details</p>';
+        }
+        document.getElementById('balancesSection').innerHTML = html;
+      } catch (e) {
+        document.getElementById('balancesSection').innerHTML = '<p>Error loading balances</p>';
+      }
+    }
+
+    function showAddMemberForm() {
+      document.getElementById("addMemberSection").innerHTML = `
+        <h2>Add Member</h2>
+        <input type="email" id="memberEmail" placeholder="Enter member email">
+        <button onclick="addMember()">Add</button>
+      `;
+    }
+
+    function goBack() {
+      window.location.href = '/dashboard';
+    }
+
+    (async function init() {
+      if (groupId) {
+        await loadMembers();
+        await loadBalances();
+      }
+    })();
+
+    async function addMember() {
+      const email = document.getElementById("memberEmail").value;
+      if (!email) {
+        document.getElementById("message").innerHTML = "<p>Please enter an email</p>";
+        return;
+      }
+
+      try {
+        // Step 1: Find user by email
+        const res = await fetch(`http://localhost:8000/users/find-user?email=${email}`);
+        if (!res.ok) {
+          document.getElementById("message").innerHTML = "<p>User not found</p>";
+          return;
+        }
+        const user = await res.json();
+        const addRes = await fetch("http://localhost:8000/groups/${groupId}/add-member", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ group_id: parseInt(groupId), user_id: parseInt(user.id) })
+        });
+
+        const data = await addRes.json();
+        if (addRes.ok) {
+          document.getElementById("message").innerHTML = "<p>Member added successfully!</p>";
+          loadMembers(); 
+        } else {
+          document.getElementById("message").innerHTML = `<p>Error: ${data.detail}</p>`;
+        }
+      } catch (err) {
+        document.getElementById("message").innerHTML = `<p>Error: ${err.message}</p>`;
+      }
+    }
+
+    function showRemoveMemberForm() {
+      document.getElementById("removeMemberSection").innerHTML = `
+        <h2>Remove Member</h2>
+        <input type="email" id="removeEmail" placeholder="Enter member email">
+        <button onclick="removeMember()">Remove</button>
+      `;
+    }
+
+    async function removeMember() {
+      const email = document.getElementById("removeEmail").value;
+      if (!email) {
+        document.getElementById("message").innerHTML = "<p>Please enter an email</p>";
+        return;
+      }
+
+      try {
+        const res = await fetch(`http://localhost:8000/users/find-user?email=${email}`);
+        if (!res.ok) {
+          document.getElementById("message").innerHTML = "<p>User not found</p>";
+          return;
+        }
+        const user = await res.json();
+
+        const removeRes = await fetch("http://localhost:8000/groups/${groupId}/remove-member", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ group_id: parseInt(groupId), user_id: parseInt(user.id) })
+        });
+
+        const data = await removeRes.json();
+        if (removeRes.ok) {
+          document.getElementById("message").innerHTML = "<p>Member removed successfully!</p>";
+          loadMembers(); 
+        } else {
+          document.getElementById("message").innerHTML = `<p>Error: ${data.detail}</p>`;
+        }
+      } catch (err) {
+        document.getElementById("message").innerHTML = `<p>Error: ${err.message}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>

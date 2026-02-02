@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    h1 { margin-bottom: 10px; }
+    .header { margin-bottom: 20px; }
+    .header button { padding: 8px 15px; cursor: pointer; }
+    input, textarea { padding: 8px; margin: 5px 0; width: 400px; }
+    textarea { width: 400px; height: 80px; }
+    button { padding: 8px 15px; cursor: pointer; }
+    .form { margin-bottom: 30px; border: 1px solid #ccc; padding: 15px; }
+    .message { margin-top: 10px; padding: 10px; }
+    .error { color: red; }
+    .success { color: green; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+    table td, table th { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    table th { background-color: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Dashboard - Welcome <span id="userName">User</span></h1>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <div class="form">
+    <h2>Create Group</h2>
+    <input type="text" id="groupTitle" placeholder="Group Title" required><br>
+    <textarea id="groupDescription" placeholder="Description (optional)"></textarea><br>
+    <button onclick="createGroup()">Create Group</button>
+    <div id="groupMessage" class="message"></div>
+  </div>
+
+  <h2>Your Groups</h2>
+  <table id="groupsTable">
+    <tr>
+      <!-- <th>ID</th> -->
+      <th>Group Name</th>
+      <th>Description</th>
+      <th>View Details</th>
+      <th>Manage Expenses</th>
+    </tr>
+    <tr>
+      <td colspan="4">No groups yet</td>
+    </tr>
+  </table>
+
+  <script>
+    function checkAuth() {
+      const userId = localStorage.getItem('userId');
+      if (!userId) {
+        window.location.href = '/';
+        return;
+      }
+      document.getElementById('userName').textContent = localStorage.getItem('userName') || 'User';
+    }
+
+    function logout() {
+      localStorage.removeItem('userId');
+      localStorage.removeItem('userName');
+      window.location.href = '/';
+    }
+
+    async function createGroup() {
+      const userId = localStorage.getItem('userId');
+      const title = document.getElementById('groupTitle').value;
+      const description = document.getElementById('groupDescription').value;
+      const messageDiv = document.getElementById('groupMessage');
+
+      if (!title) {
+        messageDiv.innerHTML = '<p class="error">Please enter group title</p>';
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:8000/groups/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: parseInt(userId),
+            name: title,
+            description: description
+          })
+        });
+
+        const data = await response.json();
+        console.log('Create group response:', data);
+        
+        if (response.ok) {
+          messageDiv.innerHTML = '<p class="success">Group created successfully!</p>';
+          document.getElementById('groupTitle').value = '';
+          document.getElementById('groupDescription').value = '';
+          setTimeout(() => loadGroups(), 500);
+        } else {
+          messageDiv.innerHTML = '<p class="error">' + (data.detail || 'Error creating group') + '</p>';
+        }
+      } catch (error) {
+        console.error('Create group error:', error);
+        messageDiv.innerHTML = '<p class="error">Error: ' + error.message + '</p>';
+      }
+    }
+
+    async function loadGroups() {
+      const userId = localStorage.getItem('userId');
+      console.log('Loading groups for user:', userId);
+      
+      try {
+        const response = await fetch('http://localhost:8000/groups/user/' + userId);
+        console.log('Load groups response status:', response.status);
+        
+        const groups = await response.json();
+        console.log('Groups data:', groups);
+        
+        const table = document.getElementById('groupsTable');
+        if (!groups || groups.length === 0) {
+          table.innerHTML = '<tr><th>Group Name</th><th>Description</th><th>View Details</th></tr><tr><td colspan="4">No groups yet</td></tr>';
+        } else {
+          let html = '<tr><th>Group Name</th><th>Description</th><th>View Details</th><th>Manage Expenses</th></tr>';
+          groups.forEach(group => {
+            console.log('Group:', group);
+            html += '<tr>';
+            // html += '<td>' + group.id + '</td>';
+            html += '<td>' + group.group_name + '</td>';
+            html += '<td>' + (group.description || '-') + '</td>';
+            html += '<td><button onclick="viewGroup(' + group.id + ')">View</button></td>';
+            html += '<td><button onclick="manageExpenses(' + group.id + ')">Manage</button></td>';
+            html += '</tr>';
+          });
+          table.innerHTML = html;
+        }
+      } catch (error) {
+        console.error('Error loading groups:', error);
+      }
+    }
+
+    function viewGroup(groupId) {
+        window.location.href = 'group_details?groupId=' + groupId;
+    }
+
+    function manageExpenses(groupId) {
+        window.location.href = '/expenses?groupId=' + groupId;
+    }
+
+    checkAuth();
+    loadGroups();
+  </script>
+</body>
+</html>
