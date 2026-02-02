@@ -2,7 +2,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 import os
 
-DATABASE_URL = os.getenv( "DATABASE_URL", "mysql+pymysql://root:root@db:3306/expense_manager")
+DATABASE_URL = os.getenv(
+    "DATABASE_URL", "mysql+pymysql://root:root@db:3306/expense_manager"
+)
 
 engine = create_engine(DATABASE_URL, echo=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

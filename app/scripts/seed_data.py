@@ -13,7 +13,6 @@ from decimal import Decimal
 # Add parent directory to path so imports work
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from sqlalchemy.orm import Session
 from app.db.session import SessionLocal, engine
 from app.db.base import Base
 from app.models.user import User
@@ -30,7 +29,7 @@ Base.metadata.create_all(bind=engine)
 def seed_database():
     """Populate database with test data."""
     db = SessionLocal()
-    
+
     try:
         # Clear existing data (optional - comment out to preserve data)
         print("Clearing existing data...")
@@ -40,7 +39,7 @@ def seed_database():
         db.query(Group).delete()
         db.query(User).delete()
         db.commit()
-        
+
         # ===== CREATE 5 USERS =====
         print("\n📝 Creating 5 users...")
         users = []
@@ -51,7 +50,7 @@ def seed_database():
             ("diana@example.com", "Diana Lee"),
             ("eve@example.com", "Eve Wilson"),
         ]
-        
+
         for email, name in user_data:
             user = User(
                 user_name=name,
@@ -60,12 +59,12 @@ def seed_database():
             )
             db.add(user)
             users.append(user)
-        
+
         db.commit()
         print(f"✅ Created {len(users)} users")
         for u in users:
             print(f"   - {u.user_name} ({u.user_email})")
-        
+
         # ===== CREATE 10 GROUPS =====
         print("\n📝 Creating 10 groups...")
         groups = []
@@ -81,7 +80,7 @@ def seed_database():
             "Road Trip Squad",
             "Study Group",
         ]
-        
+
         for i, group_name in enumerate(group_names):
             group = Group(
                 group_name=group_name,
@@ -90,12 +89,12 @@ def seed_database():
             )
             db.add(group)
             groups.append(group)
-        
+
         db.commit()
         print(f"✅ Created {len(groups)} groups")
         for g in groups:
             print(f"   - {g.group_name} (created by {g.created_by})")
-        
+
         # ===== ADD MEMBERS TO GROUPS =====
         print("\n📝 Adding members to groups...")
         for group in groups:
@@ -105,13 +104,13 @@ def seed_database():
                 user = users[(group.id + j) % len(users)]
                 member = GroupMember(group_id=group.id, user_id=user.id)
                 db.add(member)
-        
+
         db.commit()
-        print(f"✅ Added members to all groups")
-        
+        print("✅ Added members to all groups")
+
         # ===== CREATE EXPENSES WITH DIFFERENT SPLITS =====
         print("\n📝 Creating expenses with different split types...")
-        
+
         expense_configs = [
             {
                 "group_idx": 0,
@@ -164,12 +163,12 @@ def seed_database():
                 "days_ago": 10,
             },
         ]
-        
+
         for config in expense_configs:
             group = groups[config["group_idx"]]
             paid_by_user = users[config["paid_by_idx"]]
             expense_date = date.today() - timedelta(days=config["days_ago"])
-            
+
             expense = Expense(
                 group_id=group.id,
                 paid_by=paid_by_user.id,
@@ -180,10 +179,15 @@ def seed_database():
             )
             db.add(expense)
             db.flush()  # Get the expense ID
-            
+
             # Create splits based on split type
-            group_members = [m.user_id for m in db.query(GroupMember).filter(GroupMember.group_id == group.id).all()]
-            
+            group_members = [
+                m.user_id
+                for m in db.query(GroupMember)
+                .filter(GroupMember.group_id == group.id)
+                .all()
+            ]
+
             if config["split_type"] == SplitTypeEnum.equal:
                 # Equal split among all group members
                 per_person = config["amount"] / len(group_members)
@@ -194,7 +198,7 @@ def seed_database():
                         amount_owed=per_person,
                     )
                     db.add(split)
-            
+
             elif config["split_type"] == SplitTypeEnum.custom:
                 # Custom splits
                 custom_splits = config.get("custom_splits", {})
@@ -207,7 +211,7 @@ def seed_database():
                             amount_owed=amount,
                         )
                         db.add(split)
-            
+
             elif config["split_type"] == SplitTypeEnum.percentage:
                 # Percentage splits
                 percentages = config.get("percentages", {})
@@ -219,10 +223,10 @@ def seed_database():
                         amount_owed=amount,
                     )
                     db.add(split)
-        
+
         db.commit()
         print(f"✅ Created {len(expense_configs)} expenses with various split types")
-        
+
         # ===== SUMMARY =====
         print("\n" + "=" * 60)
         print("✨ DATABASE SEEDING COMPLETE!")
@@ -235,7 +239,7 @@ def seed_database():
         for email, name in user_data:
             print(f"   Email: {email}")
         print("\n" + "=" * 60)
-        
+
     except Exception as e:
         print(f"❌ Error during seeding: {str(e)}")
         db.rollback()

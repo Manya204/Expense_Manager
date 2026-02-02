@@ -1,5 +1,9 @@
-import pytest
-from app.services.split_type import SplitFactory, EqualSplit, CustomSplit, PercentageSplit
+from app.services.split_type import (
+    SplitFactory,
+    EqualSplit,
+    CustomSplit,
+    PercentageSplit,
+)
 from app.models.expense import SplitTypeEnum
 
 
@@ -33,4 +37,6 @@ def test_percentage_split_rounding_and_remaining():
 def test_factory_returns_correct_type():
     assert isinstance(SplitFactory.get_split_type(SplitTypeEnum.equal), EqualSplit)
     assert isinstance(SplitFactory.get_split_type(SplitTypeEnum.custom), CustomSplit)
-    assert isinstance(SplitFactory.get_split_type(SplitTypeEnum.percentage), PercentageSplit)
+    assert isinstance(
+        SplitFactory.get_split_type(SplitTypeEnum.percentage), PercentageSplit
+    )

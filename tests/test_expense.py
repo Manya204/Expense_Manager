@@ -1,11 +1,8 @@
-import pytest
-from unittest.mock import Mock, MagicMock, patch
 from datetime import date
 from decimal import Decimal
 from types import SimpleNamespace
 
-from app.services.expense_service import add_expense, get_group_expenses
-from app.models.expense import Expense, SplitTypeEnum
+from app.models.expense import SplitTypeEnum
 
 
 class FakeExpenseRepo:
@@ -22,7 +19,7 @@ class FakeExpenseRepo:
             amount=expense_data.amount,
             split_type=expense_data.split_type,
             expense_date=expense_data.expense_date,
-            splits=[]
+            splits=[],
         )
         self.expenses[self.id_counter] = exp
         self.id_counter += 1
@@ -63,11 +60,11 @@ def test_add_expense_success(monkeypatch):
         description="Lunch",
         amount=Decimal("50.00"),
         split_type=SplitTypeEnum.equal,
-        expense_date=date(2026, 2, 1)
+        expense_date=date(2026, 2, 1),
     )
 
     fake_repo = FakeExpenseRepo()
-    monkeypatch.setattr('app.services.expense_service.expense_repo', fake_repo)
+    monkeypatch.setattr("app.services.expense_service.expense_repo", fake_repo)
 
     result = fake_repo.create(expense_data)
 
@@ -81,14 +78,14 @@ def test_add_expense_success(monkeypatch):
 
 def test_get_expense_by_id(monkeypatch):
     fake_repo = FakeExpenseRepo()
-    
+
     expense_data = SimpleNamespace(
         group_id=1,
         paid_by=10,
         description="Dinner",
         amount=Decimal("75.50"),
         split_type=SplitTypeEnum.custom,
-        expense_date=date(2026, 2, 1)
+        expense_date=date(2026, 2, 1),
     )
     created = fake_repo.create(expense_data)
 
@@ -102,21 +99,33 @@ def test_get_expense_by_id(monkeypatch):
 
 def test_get_expense_by_group(monkeypatch):
     fake_repo = FakeExpenseRepo()
-    
+
     exp1 = SimpleNamespace(
-        group_id=1, paid_by=10, description="Expense 1",
-        amount=Decimal("50.00"), split_type=SplitTypeEnum.equal,
-        expense_date=date(2026, 2, 1), splits=[]
+        group_id=1,
+        paid_by=10,
+        description="Expense 1",
+        amount=Decimal("50.00"),
+        split_type=SplitTypeEnum.equal,
+        expense_date=date(2026, 2, 1),
+        splits=[],
     )
     exp2 = SimpleNamespace(
-        group_id=1, paid_by=11, description="Expense 2",
-        amount=Decimal("30.00"), split_type=SplitTypeEnum.equal,
-        expense_date=date(2026, 2, 1), splits=[]
+        group_id=1,
+        paid_by=11,
+        description="Expense 2",
+        amount=Decimal("30.00"),
+        split_type=SplitTypeEnum.equal,
+        expense_date=date(2026, 2, 1),
+        splits=[],
     )
     exp3 = SimpleNamespace(
-        group_id=2, paid_by=10, description="Expense 3",
-        amount=Decimal("20.00"), split_type=SplitTypeEnum.equal,
-        expense_date=date(2026, 2, 1), splits=[]
+        group_id=2,
+        paid_by=10,
+        description="Expense 3",
+        amount=Decimal("20.00"),
+        split_type=SplitTypeEnum.equal,
+        expense_date=date(2026, 2, 1),
+        splits=[],
     )
 
     fake_repo.expenses[1] = exp1
@@ -133,11 +142,15 @@ def test_get_expense_by_group(monkeypatch):
 
 def test_delete_expense(monkeypatch):
     fake_repo = FakeExpenseRepo()
-    
+
     exp = SimpleNamespace(
-        group_id=1, paid_by=10, description="Test",
-        amount=Decimal("50.00"), split_type=SplitTypeEnum.equal,
-        expense_date=date(2026, 2, 1), splits=[]
+        group_id=1,
+        paid_by=10,
+        description="Test",
+        amount=Decimal("50.00"),
+        split_type=SplitTypeEnum.equal,
+        expense_date=date(2026, 2, 1),
+        splits=[],
     )
     fake_repo.expenses[1] = exp
     fake_repo.id_counter = 2
@@ -159,16 +172,26 @@ def test_delete_nonexistent_expense(monkeypatch):
 def test_get_group_expenses_multiple(monkeypatch):
     """Test retrieving multiple group expenses."""
     fake_repo = FakeExpenseRepo()
-    
+
     exp1 = SimpleNamespace(
-        id=1, group_id=1, paid_by=10, description="Expense 1",
-        amount=Decimal("50.00"), split_type=SplitTypeEnum.equal,
-        expense_date=date(2026, 2, 1), splits=[]
+        id=1,
+        group_id=1,
+        paid_by=10,
+        description="Expense 1",
+        amount=Decimal("50.00"),
+        split_type=SplitTypeEnum.equal,
+        expense_date=date(2026, 2, 1),
+        splits=[],
     )
     exp2 = SimpleNamespace(
-        id=2, group_id=1, paid_by=11, description="Expense 2",
-        amount=Decimal("75.00"), split_type=SplitTypeEnum.custom,
-        expense_date=date(2026, 2, 2), splits=[]
+        id=2,
+        group_id=1,
+        paid_by=11,
+        description="Expense 2",
+        amount=Decimal("75.00"),
+        split_type=SplitTypeEnum.custom,
+        expense_date=date(2026, 2, 2),
+        splits=[],
     )
     fake_repo.expenses[1] = exp1
     fake_repo.expenses[2] = exp2
@@ -188,7 +211,7 @@ def test_expense_amount_decimal_precision():
         description="Precision test",
         amount=Decimal("99.99"),
         split_type=SplitTypeEnum.equal,
-        expense_date=date(2026, 2, 1)
+        expense_date=date(2026, 2, 1),
     )
 
     assert expense_data.amount == Decimal("99.99")

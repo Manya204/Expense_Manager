@@ -16,12 +16,16 @@ def test_calculate_group_balances_with_settlements(monkeypatch):
         return splits
 
     def fake_get_settled(db, group_id):
-        return { (2,1): 10.0 }
+        return {(2, 1): 10.0}
 
-    monkeypatch.setattr('app.repositories.balance_repo.get_group_expense_splits', fake_get_splits)
-    monkeypatch.setattr('app.repositories.settlement_repo.get_settled_amounts', fake_get_settled)
+    monkeypatch.setattr(
+        "app.repositories.balance_repo.get_group_expense_splits", fake_get_splits
+    )
+    monkeypatch.setattr(
+        "app.repositories.settlement_repo.get_settled_amounts", fake_get_settled
+    )
 
     balances = calculate_group_balances(None, 7)
-    assert round(balances[2],2) == -20.0
-    assert round(balances[3],2) == -20.0
-    assert round(balances[1],2) == 40.0
+    assert round(balances[2], 2) == -20.0
+    assert round(balances[3], 2) == -20.0
+    assert round(balances[1], 2) == 40.0

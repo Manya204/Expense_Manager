@@ -14,7 +14,7 @@ def sample_expense_data():
         description="Lunch",
         amount=Decimal("50.00"),
         split_type=SplitTypeEnum.equal,
-        expense_date=date(2026, 2, 1)
+        expense_date=date(2026, 2, 1),
     )
 
 
@@ -30,8 +30,7 @@ def sample_members():
 @pytest.fixture
 def sample_balances():
     return {
-        1: 50.0,      
-        2: -30.0,     
-        3: -20.0,     
+        1: 50.0,
+        2: -30.0,
+        3: -20.0,
     }
-
