@@ -1,3 +1,4 @@
+from decimal import Decimal
 from app.services.split_type import (
     SplitFactory,
     EqualSplit,
@@ -7,31 +8,38 @@ from app.services.split_type import (
 from app.models.expense import SplitTypeEnum
 
 
-def test_equal_split():
+def test_equal_split(sample_members):
     strategy = EqualSplit()
-    members = [1, 2, 3]
+    members = [m.id for m in sample_members]
     res = strategy.calculate(90.0, members)
-    assert len(res) == 3
+    assert len(res) == len(sample_members)
     assert all(res[u] == 30.0 for u in members)
 
 
-def test_custom_split_with_remaining():
+def test_custom_split_with_remaining(sample_members):
     strategy = CustomSplit()
-    members = [1, 2, 3]
-    extra = {"splits": {2: 10.0}, "paid_by": 1}
+    members = [m.id for m in sample_members]
+    extra = {"splits": {members[1]: 10.0}, "paid_by": members[0]}
     res = strategy.calculate(100.0, members, extra)
-    assert res[1] == 90.0
-    assert res[2] == 10.0
+    assert res[members[0]] == 90.0
+    assert res[members[1]] == 10.0
 
 
-def test_percentage_split_rounding_and_remaining():
+def test_percentage_split_rounding_and_remaining(sample_members):
     strategy = PercentageSplit()
-    members = [1, 2, 3]
-    extra = {"percentages": {"1": 50, "2": 30, "3": 20}, "paid_by": 1}
+    members = [m.id for m in sample_members]
+    extra = {
+        "percentages": {
+            str(members[0]): 50,
+            str(members[1]): 30,
+            str(members[2]): 20,
+        },
+        "paid_by": members[0],
+    }
     res = strategy.calculate(100.0, members, extra)
-    assert res[1] == 50.0
-    assert res[2] == 30.0
-    assert res[3] == 20.0
+    assert res[members[0]] == 50.0
+    assert res[members[1]] == 30.0
+    assert res[members[2]] == 20.0
 
 
 def test_factory_returns_correct_type():

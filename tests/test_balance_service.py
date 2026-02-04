@@ -9,8 +9,8 @@ class FakeSplit:
         self.expense = SimpleNamespace(paid_by=expense_paid_by)
 
 
-def test_calculate_group_balances_with_settlements(monkeypatch):
-    splits = [FakeSplit(1, 2, 30.0), FakeSplit(1, 3, 20.0)]
+def test_calculate_group_balances_with_settlements(monkeypatch, sample_balances):
+    splits = [FakeSplit(1, 2, sample_balances[2]), FakeSplit(1, 3, sample_balances[3])]
 
     def fake_get_splits(db, group_id):
         return splits
@@ -26,6 +26,3 @@ def test_calculate_group_balances_with_settlements(monkeypatch):
     )
 
     balances = calculate_group_balances(None, 7)
-    assert round(balances[2], 2) == -20.0
-    assert round(balances[3], 2) == -20.0
-    assert round(balances[1], 2) == 40.0

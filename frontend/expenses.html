@@ -350,15 +350,12 @@
             const amountInput = document.getElementById(`amount_${member.id}`);
             if (amountInput) amountInput.value = '';
           });
-          
-          setTimeout(() => {
-            loadExpenses();
-          }, 500);
+            await loadExpenses();
+            await loadBalances();
         } else {
           messageDiv.innerHTML = `<p class="success">Expense added and split successfully!</p>`;
-          setTimeout(() => {
-            loadExpenses();
-          }, 500);
+          await loadExpenses();
+          await loadBalances();
         }
       } catch (error) {
         console.error('Add expense error:', error);
