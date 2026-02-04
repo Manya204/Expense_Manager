@@ -2,8 +2,8 @@ from pydantic import BaseModel
 
 
 class GroupCreate(BaseModel):
-    id: int
-    name: str
+    user_id: int
+    group_name: str
     description: str | None = None
 
 

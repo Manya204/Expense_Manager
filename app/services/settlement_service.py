@@ -29,4 +29,4 @@ def record_settlement(
         settlement_create.amount,
     )
 
-    return SettlementResponse.from_orm(settlement)
+    return SettlementResponse.from_attributes(settlement)

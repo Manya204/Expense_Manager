@@ -7,8 +7,8 @@ import logging
 logger = logging.getLogger(__name__)
 
 
-def create_group(db: Session, user_id: int, name: str, description: str | None = None):
-    group = group_repo.create_group(db, user_id, name, description)
+def create_group(db: Session, group_name: str, description: str | None = None, user_id: int = None):
+    group = group_repo.create_group(db, user_id, group_name, description)
     group_repo.add_member(db, group.id, user_id)
     return group
 

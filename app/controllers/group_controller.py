@@ -19,10 +19,10 @@ router = APIRouter()
 def create_group(group: GroupCreate, db: Session = Depends(get_db)):
     try:
         new_group = group_service.create_group(
-            db, group.id, group.name, group.description
+            db, group.group_name, group.description, group.user_id
         )
         logger.info(
-            f"[CreateGroup] Group created: group_id={new_group.id}, name={new_group.name}, created_by={new_group.created_by}"
+            f"[CreateGroup] Group created: group_id={new_group.id}, name={new_group.group_name}, created_by={new_group.created_by}"
         )
         return new_group
     except Exception as e:

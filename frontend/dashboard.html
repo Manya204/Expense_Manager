@@ -79,8 +79,8 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            id: parseInt(userId),
-            name: title,
+            user_id: parseInt(userId),
+            group_name: title,
             description: description
           })
         });
